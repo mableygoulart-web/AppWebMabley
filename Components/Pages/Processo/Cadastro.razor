@@ -7,76 +7,95 @@
 
 <PageTitle>@Titulo - Sistema de Controle de Processos</PageTitle>
 
-<h3>@Titulo</h3>
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="fw-bold mb-1">@Titulo</h2>
+    </div>
+</div>
 
-<EditForm Model="processo" OnValidSubmit="Salvar">
-    <DataAnnotationsValidator />
+@if (!string.IsNullOrEmpty(erro))
+{
+    <div class="alert alert-danger" role="alert">@erro</div>
+}
 
-    @if (Id.HasValue && !processoEncontrado)
-    {
-        <div class="alert alert-warning" role="alert">
-            Processo não encontrado.
-            <a href="/processos" class="alert-link">Voltar para a lista</a>
-        </div>
-    }
-    else
-    {
-        <div class="row g-3">
-            <div class="col-md-4">
-                <label for="numero" class="form-label">Número</label>
-                <InputText id="numero" class="form-control" @bind-Value="processo.Numero" />
-                <ValidationMessage For="() => processo.Numero" />
+@if (Id.HasValue && !processoEncontrado)
+{
+    <div class="alert alert-warning" role="alert">
+        Processo não encontrado.
+        <a href="/processos" class="alert-link">Voltar para a lista</a>
+    </div>
+}
+else
+{
+    <div class="custom-table-card p-4">
+        <EditForm Model="processo" OnValidSubmit="Salvar">
+            <DataAnnotationsValidator />
+            <ValidationSummary class="alert alert-danger" />
+
+            <div class="row mb-3">
+                <div class="col-md-4">
+                    <label for="numero" class="form-label">Número</label>
+                    <InputText id="numero" class="form-control" @bind-Value="processo.Numero" />
+                    <ValidationMessage For="() => processo.Numero" />
+                </div>
+
+                <div class="col-md-4">
+                    <label for="data" class="form-label">Data</label>
+                    <InputDate id="data" class="form-control" @bind-Value="processo.Data" />
+                    <ValidationMessage For="() => processo.Data" />
+                </div>
+
+                <div class="col-md-4">
+                    <label for="situacao" class="form-label">Situação</label>
+                    <InputSelect id="situacao" class="form-select" @bind-Value="processo.Situacao">
+                        <option value="Aberto">Aberto</option>
+                        <option value="Em analise">Em análise</option>
+                        <option value="Pendente">Pendente</option>
+                        <option value="Concluido">Concluído</option>
+                        <option value="Arquivado">Arquivado</option>
+                    </InputSelect>
+                    <ValidationMessage For="() => processo.Situacao" />
+                </div>
             </div>
 
-            <div class="col-md-4">
-                <label for="data" class="form-label">Data</label>
-                <InputDate id="data" class="form-control" @bind-Value="processo.Data" />
-                <ValidationMessage For="() => processo.Data" />
+            <div class="row mb-3">
+                <div class="col-md-12">
+                    <label for="interessado" class="form-label">Interessado</label>
+                    <InputText id="interessado" class="form-control" @bind-Value="processo.Interessado" />
+                    <ValidationMessage For="() => processo.Interessado" />
+                </div>
             </div>
 
-            <div class="col-md-4">
-                <label for="situacao" class="form-label">Situação</label>
-                <InputSelect id="situacao" class="form-select" @bind-Value="processo.Situacao">
-                    <option value="Aberto">Aberto</option>
-                    <option value="Em analise">Em análise</option>
-                    <option value="Pendente">Pendente</option>
-                    <option value="Concluido">Concluído</option>
-                    <option value="Arquivado">Arquivado</option>
-                </InputSelect>
-                <ValidationMessage For="() => processo.Situacao" />
+            <div class="row mb-3">
+                <div class="col-md-12">
+                    <label for="assunto" class="form-label">Assunto</label>
+                    <InputText id="assunto" class="form-control" @bind-Value="processo.Assunto" />
+                    <ValidationMessage For="() => processo.Assunto" />
+                </div>
             </div>
 
-            <div class="col-md-12">
-                <label for="interessado" class="form-label">Interessado</label>
-                <InputText id="interessado" class="form-control" @bind-Value="processo.Interessado" />
-                <ValidationMessage For="() => processo.Interessado" />
+            <div class="row mb-3">
+                <div class="col-md-12">
+                    <label for="descricao" class="form-label">Descrição</label>
+                    <InputTextArea id="descricao" class="form-control" rows="4" @bind-Value="processo.Descricao" />
+                    <ValidationMessage For="() => processo.Descricao" />
+                </div>
             </div>
 
-            <div class="col-md-12">
-                <label for="assunto" class="form-label">Assunto</label>
-                <InputText id="assunto" class="form-control" @bind-Value="processo.Assunto" />
-                <ValidationMessage For="() => processo.Assunto" />
-            </div>
-
-            <div class="col-md-12">
-                <label for="descricao" class="form-label">Descrição</label>
-                <InputTextArea id="descricao" class="form-control" @bind-Value="processo.Descricao" />
-                <ValidationMessage For="() => processo.Descricao" />
-            </div>
-
-            <div class="col-12">
+            <div class="d-flex gap-2">
                 <button type="submit" class="btn btn-primary">
                     <i class="bi bi-check-lg"></i> @(Id.HasValue ? "Atualizar" : "Salvar")
                 </button>
-                <a href="/processos" class="btn btn-secondary">Cancelar</a>
+                <a href="/processos" class="btn btn-light border">Cancelar</a>
             </div>
-        </div>
-    }
-</EditForm>
+        </EditForm>
+    </div>
+}
 
 @code {
     private Processo processo = new();
     private bool processoEncontrado = true;
+    private string? erro;
 
     [Parameter]
     public int? Id { get; set; }
@@ -92,25 +111,39 @@
             return;
         }
 
-        var processoCarregado = dao.ObterPorId(Id.Value);
-        processoEncontrado = processoCarregado is not null;
-
-        if (processoCarregado is not null)
+        try
         {
-            processo = processoCarregado;
+            var processoCarregado = dao.ObterPorId(Id.Value);
+            processoEncontrado = processoCarregado is not null;
+
+            if (processoCarregado is not null)
+            {
+                processo = processoCarregado;
+            }
+        }
+        catch (Exception ex)
+        {
+            erro = "Não foi possível acessar o banco de dados: " + ex.Message;
         }
     }
 
     private void Salvar()
     {
-        if (Id.HasValue)
+        try
         {
-            dao.Atualizar(processo);
+            if (Id.HasValue)
+            {
+                dao.Atualizar(processo);
+            }
+            else
+            {
+                dao.Inserir(processo);
+            }
+            NavigationManager.NavigateTo("/processos");
         }
-        else
+        catch (Exception ex)
         {
-            dao.Inserir(processo);
+            erro = "Erro ao salvar no banco de dados: " + ex.Message;
         }
-        NavigationManager.NavigateTo("/processos");
     }
 }

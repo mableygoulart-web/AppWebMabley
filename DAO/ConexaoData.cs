@@ -1,31 +1,31 @@
-﻿using Microsoft.Data.Sqlite;
-using System.Data;
+﻿using MySql.Data.MySqlClient;
 
-namespace AppWebMabley.DAO;
+namespace AppWebMabley.Configs;
 
-public class ConexaoData
+public class Conexao
 {
-    private readonly string _conexaoString = "Data Source=processos.db";
+    private readonly string _connectionString;
 
-    public IDbConnection GetConnection()
+    // A IConfiguration é injetada automaticamente e permite ler o appsettings.json
+    public Conexao(IConfiguration configuration)
     {
-        var conexao = new SqliteConnection(_conexaoString);
-        conexao.Open();
+        _connectionString = configuration.GetConnectionString("MySqlConnection") ?? "";
+    }
 
-        // Cria a tabela processos automaticamente se ela não existir
-        using var comando = conexao.CreateCommand();
-        comando.CommandText = @"
-            CREATE TABLE IF NOT EXISTS processos (
-                id_pro INTEGER PRIMARY KEY AUTOINCREMENT,
-                numero_pro TEXT,
-                data_pro TEXT,
-                interessado_pro TEXT,
-                assunto_pro TEXT,
-                descricao_pro TEXT,
-                situacao_pro TEXT
-            );";
-        comando.ExecuteNonQuery();
+    public string ConnectionString => _connectionString;
 
-        return conexao;
+    // Cria e ABRE uma nova conexão com o banco
+    public MySqlConnection GetConnection()
+    {
+        var conn = new MySqlConnection(_connectionString);
+        conn.Open();
+        return conn;
+    }
+
+    // Cria um comando SQL. Se nenhuma conexão for passada, abre uma nova.
+    public MySqlCommand CreateCommand(string query, MySqlConnection? conn = null)
+    {
+        conn ??= GetConnection();
+        return new MySqlCommand(query, conn);
     }
 }

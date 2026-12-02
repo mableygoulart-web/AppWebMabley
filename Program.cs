@@ -1,14 +1,24 @@
 using AppWebMabley.Components;
+using AppWebMabley.Components.Pages.Processo;
+using AppWebMabley.Configs;
+using AppWebMabley.DAO;
 
-var builder = WebApplication.CreateBuilder(args); // Debug: Verificar leitura de appsettings.json
+var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
 
-builder.Services.AddScoped<AppWebMabley.DAO.ProcessoDAO>();
+// Configuração da Conexão com o Banco de Dados MySQL
+builder.Services.AddScoped<Conexao>();
+builder.Services.AddScoped<ProcessoDAO>();
 
 var app = builder.Build();
+
+// Garante que o banco/tabela existam (útil na primeira execução)
+BancoInicializador.Inicializar(
+    app.Configuration.GetConnectionString("MySqlConnection") ?? "",
+    app.Logger);
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())

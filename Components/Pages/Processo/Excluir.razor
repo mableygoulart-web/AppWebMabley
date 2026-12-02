@@ -12,6 +12,11 @@
     </div>
 </div>
 
+@if (!string.IsNullOrEmpty(erro))
+{
+    <div class="alert alert-danger" role="alert">@erro</div>
+}
+
 @if (!processoEncontrado)
 {
     <div class="alert alert-warning" role="alert">
@@ -54,24 +59,39 @@ else
 @code {
     private AppWebMabley.Model.Processo processo = new();
     private bool processoEncontrado = true;
+    private string? erro;
 
     [Parameter]
     public int Id { get; set; }
 
     protected override void OnParametersSet()
     {
-        var processoCarregado = dao.ObterPorId(Id);
-        processoEncontrado = processoCarregado is not null;
-
-        if (processoCarregado is not null)
+        try
         {
-            processo = processoCarregado;
+            var processoCarregado = dao.ObterPorId(Id);
+            processoEncontrado = processoCarregado is not null;
+
+            if (processoCarregado is not null)
+            {
+                processo = processoCarregado;
+            }
+        }
+        catch (Exception ex)
+        {
+            erro = "Não foi possível acessar o banco de dados: " + ex.Message;
         }
     }
 
     private void ConfirmarExclusao()
     {
-        dao.Excluir(Id);
-        NavigationManager.NavigateTo("/processos");
+        try
+        {
+            dao.Excluir(Id);
+            NavigationManager.NavigateTo("/processos");
+        }
+        catch (Exception ex)
+        {
+            erro = "Erro ao excluir no banco de dados: " + ex.Message;
+        }
     }
 }
