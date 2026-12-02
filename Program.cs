@@ -1,6 +1,6 @@
 using AppWebMabley.Components;
 
-var builder = WebApplication.CreateBuilder(args);
+var builder = WebApplication.CreateBuilder(args); // Debug: Verificar leitura de appsettings.json
 
 // Add services to the container.
 builder.Services.AddRazorComponents()
